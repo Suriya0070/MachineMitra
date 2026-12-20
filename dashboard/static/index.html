@@ -1,0 +1,510 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MachineMitra</title>
+<style>
+:root{--bg:#fff;--bg2:#f5f5f7;--ink:#1d1d1f;--soft:#6e6e73;--faint:#86868b;--line:#d2d2d7;--line2:#e8e8ed;
+--ok:#34c759;--warn:#ff9f0a;--bad:#ff3b30;--blue:#0071e3;--r:22px}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--bg2);color:var(--ink);font:17px/1.47 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI","Helvetica Neue",Inter,Arial,sans-serif;letter-spacing:-.01em}
+h1,h2,h3,.display{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI","Helvetica Neue",Inter,Arial,sans-serif;letter-spacing:-.025em;margin:0}
+mark{background:var(--ink);color:#fff;padding:.08em .38em;border-radius:.3em;font-weight:600}
+header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.82);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line2)}
+.hin{max-width:1120px;margin:0 auto;display:flex;align-items:center;gap:18px;padding:12px 22px;flex-wrap:wrap}
+.logo{font-weight:700;font-size:21px;letter-spacing:-.03em}.logo span{color:var(--faint);font-weight:500}
+nav{display:flex;gap:2px;margin-left:auto;flex-wrap:wrap}
+nav button{background:none;border:0;color:var(--soft);padding:8px 14px;border-radius:980px;cursor:pointer;font:inherit;font-size:15px}
+nav button:hover{color:var(--ink)}nav button.on{background:var(--ink);color:#fff}
+#conn{font-size:13px;color:var(--soft);display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;display:inline-block;background:var(--faint);flex:none}
+#simbar{display:none;background:var(--ink);color:#fff;text-align:center;padding:8px;font-weight:600;font-size:14px}
+main{max-width:1120px;margin:0 auto;padding:28px 22px 80px}
+section.tab{display:none}section.tab.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.card{background:var(--bg);border-radius:var(--r);padding:26px;border:1px solid var(--line2)}
+.grid{display:grid;gap:16px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
+.eyebrow{font-size:13px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.sub{color:var(--soft);font-size:15px}.small{font-size:13px;color:var(--faint)}
+.sec-title{font-size:32px;font-weight:700;margin:0 0 6px}.sec-lead{color:var(--soft);margin:0 0 22px;font-size:19px}
+/* ---------- home ---------- */
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pill{border:1px solid var(--line);background:var(--bg);border-radius:980px;padding:8px 16px;font:inherit;font-size:15px;cursor:pointer;color:var(--ink);display:flex;align-items:center;gap:8px}
+.pill.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hero{padding:44px 40px;border-radius:28px;background:var(--bg);border:1px solid var(--line2);display:grid;grid-template-columns:1fr auto;gap:24px;align-items:end}
+.hero.dark{background:var(--ink);color:#fff;border-color:var(--ink)}.hero.dark .sub,.hero.dark .eyebrow{color:#a1a1a6}
+.hero.dark mark{background:#fff;color:var(--ink)}
+#status{font-size:clamp(44px,7vw,80px);font-weight:700;line-height:1.02;letter-spacing:-.035em}
+#reason{font-size:22px;margin-top:14px;max-width:640px}
+#todo{margin-top:22px;font-size:19px}
+.state-dot{width:14px;height:14px;border-radius:50%;display:inline-block;margin-right:10px;vertical-align:middle}
+.actions{display:flex;flex-direction:column;gap:10px;min-width:210px}
+.btn{border:0;border-radius:980px;padding:15px 26px;font:inherit;font-size:17px;font-weight:600;cursor:pointer;transition:transform .1s}
+.btn:active{transform:scale(.97)}.btn.black{background:var(--ink);color:#fff}.btn.white{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.hero.dark .btn.black{background:#fff;color:var(--ink)}.hero.dark .btn.white{background:transparent;color:#fff;border-color:#48484a}
+.btn.small{padding:8px 16px;font-size:14px}.btn.blue{background:var(--blue);color:#fff}
+.tiles{margin-top:16px}
+.tile{background:var(--bg);border-radius:var(--r);padding:24px;border:1px solid var(--line2);position:relative}
+.tile .eyebrow{display:flex;justify-content:space-between;align-items:center}
+.tile .word{font-size:34px;font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.tile .num{color:var(--soft);font-size:15px;margin-top:6px}
+.tile .meter{height:6px;background:var(--line2);border-radius:3px;margin-top:16px;overflow:hidden}.tile .meter i{display:block;height:100%;background:var(--ink);border-radius:3px;transition:width .5s}
+.tile.alert{background:var(--ink);color:#fff;border-color:var(--ink)}.tile.alert .eyebrow,.tile.alert .num{color:#a1a1a6}.tile.alert .meter{background:#3a3a3c}.tile.alert .meter i{background:#fff}
+.seg{display:inline-flex;background:var(--line2);border-radius:980px;padding:3px}
+.seg button{border:0;background:none;border-radius:980px;padding:8px 18px;font:inherit;font-size:15px;cursor:pointer;color:var(--soft)}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:600}
+.row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.ai-line{font-size:22px;font-weight:600;letter-spacing:-.02em}
+.stat b{display:block;font-size:30px;font-weight:700;letter-spacing:-.03em}.stat span{color:var(--soft);font-size:14px}
+.feed{list-style:none;margin:0;padding:0}.feed li{display:flex;gap:16px;padding:12px 0;border-bottom:1px solid var(--line2);font-size:16px}
+.feed li:last-child{border:0}.feed time{color:var(--faint);min-width:72px;font-size:14px;padding-top:2px}
+/* ---------- engineer ---------- */
+.subnav{display:inline-flex !important;margin-bottom:20px}
+.kpi b{display:block;font-size:26px;font-weight:700;letter-spacing:-.02em}.kpi span{color:var(--soft);font-size:13px}
+canvas{width:100%;display:block}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line2)}th{color:var(--soft);font-weight:500;font-size:13px}
+input,select{background:var(--bg2);color:var(--ink);border:1px solid var(--line2);border-radius:12px;padding:10px 12px;font:inherit;font-size:15px;width:100%}
+input:focus,select:focus{outline:2px solid var(--blue);outline-offset:1px;background:#fff}
+.form{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.form label{font-size:13px;color:var(--soft);display:grid;gap:5px}
+.labels{display:flex;flex-wrap:wrap;gap:8px}
+.labels button{background:var(--bg2);border:1px solid var(--line2);border-radius:980px;padding:9px 16px;cursor:pointer;font:inherit;font-size:15px}
+.labels button.rec{background:var(--ink);color:#fff;border-color:var(--ink)}
+.cm td{text-align:center;min-width:44px}
+.tip{padding:14px 16px;margin:8px 0;background:var(--bg2);border-radius:14px;font-size:15px}
+.tip b{display:block}
+details summary{cursor:pointer;font-weight:600}
+/* ---------- safety ---------- */
+#alarm{display:none;position:fixed;inset:0;z-index:50;background:#ff3b30;color:#fff;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;animation:pulse 1s infinite}
+#alarm.on{display:flex}#alarm h1{font-size:clamp(40px,9vw,88px);line-height:1}#alarm p{font-size:22px;max-width:560px}
+@keyframes pulse{50%{background:#c4001a}}
+.sbar{display:none;margin-bottom:16px;padding:18px 22px;border-radius:18px;background:var(--ink);color:#fff;font-size:19px;font-weight:600}
+.sbar.on{display:block}.sbar.warn{background:#ff9f0a;color:#1d1d1f}
+.camwrap{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:4/3;touch-action:none;user-select:none}
+.camwrap img,.camwrap canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.camwrap .msg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#a1a1a6;text-align:center;padding:20px}
+.snaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}.snaps figure{margin:0}.snaps img{width:100%;border-radius:12px;display:block}
+.snaps figcaption{font-size:12px;color:var(--soft);margin-top:4px}
+.qr{width:150px;height:150px;background:#fff;border-radius:12px;padding:6px}.qr img{width:100%;height:100%}
+.big{font-size:clamp(34px,6vw,56px);font-weight:700;letter-spacing:-.03em;line-height:1.05}
+@media(max-width:600px){nav button{padding:6px 10px;font-size:14px}.hin{padding:10px 14px;gap:10px}main{padding:18px 14px 80px}.card{padding:20px}.tile .word{font-size:26px}#reason{font-size:18px}.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}.g3,.g2{grid-template-columns:1fr}.form{grid-template-columns:1fr 1fr}
+ .hero{grid-template-columns:1fr;padding:32px 24px}.actions{flex-direction:row}nav{margin-left:0}}
+</style></head><body>
+<div id="alarm"><h1>STOP!<br>Person in danger zone</h1><p id="alarmTxt">The machine has been stopped. Move away from the machine.</p>
+ <button class="btn white" onclick="ackAlarm()" style="margin-top:20px">I am safe · hide</button></div>
+<div id="simbar">Test mode: simulated data, not the real machine</div>
+<header><div class="hin"><div class="logo">MachineMitra <span>· Machine Health</span></div>
+<span id="conn"><span class="dot"></span>connecting…</span>
+<nav><button data-t="home" class="on">Home</button><button data-t="mach">Machines</button><button data-t="maint">Repairs</button>
+<button data-t="safe">Safety</button><button data-t="ins">Insights</button><button data-t="eng">Engineer</button></nav></div></header>
+<main>
+
+<!-- ================= HOME (for workers) ================= -->
+<section class="tab on" id="t-home">
+ <div class="sbar" id="sbar"></div>
+ <div class="pills" id="mPills"></div>
+ <div class="hero" id="hero">
+  <div>
+   <div class="eyebrow" id="heroEye">Machine</div>
+   <div id="status" class="display">Connecting…</div>
+   <div id="reason" class="sub"></div>
+   <div id="todo"></div>
+  </div>
+  <div class="actions"><button class="btn black" id="bStop">Stop machine</button><button class="btn white" id="bStart">Start machine</button></div>
+ </div>
+
+ <div class="grid g4 tiles">
+  <div class="tile" id="tHeat"><div class="eyebrow">Heat</div><div class="word">–</div><div class="num"></div><div class="meter"><i></i></div></div>
+  <div class="tile" id="tShake"><div class="eyebrow">Shaking</div><div class="word">–</div><div class="num"></div><div class="meter"><i></i></div></div>
+  <div class="tile" id="tSmell"><div class="eyebrow">Smell</div><div class="word">–</div><div class="num"></div><div class="meter"><i></i></div></div>
+  <div class="tile" id="tLoad"><div class="eyebrow">Load</div><div class="word">–</div><div class="num"></div><div class="meter"><i></i></div></div>
+ </div>
+
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><div class="eyebrow">AI check</div>
+   <div class="ai-line" id="aiLine">Waiting for the machine to run…</div>
+   <p class="sub" id="aiSub" style="margin:8px 0 0"></p></div>
+  <div class="card"><div class="eyebrow">Protection</div>
+   <div class="row"><div class="seg" id="modeSeg"><button data-m="0">Auto stop</button><button data-m="1">Watch only</button></div></div>
+   <p class="sub" id="modeTxt" style="margin:12px 0 0"></p></div>
+ </div>
+
+ <div class="card" style="margin-top:16px"><div class="eyebrow">Today</div>
+  <div class="grid g4"><div class="stat"><b id="sRun">–</b><span>running time</span></div><div class="stat"><b id="sStops">–</b><span>safety stops</span></div>
+  <div class="stat"><b id="sCycles">–</b><span>work cycles</span></div><div class="stat"><b id="sIgn">–</b><span>false alarms avoided</span></div></div></div>
+
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><div class="eyebrow">This shift · OEE</div>
+   <div class="row" style="align-items:flex-end"><div class="big" id="oee">–</div><div class="sub" id="oeeTxt" style="padding-bottom:8px">overall equipment effectiveness</div></div>
+   <div class="grid g3" style="margin-top:14px"><div class="stat"><b id="oA">–</b><span>running vs planned</span></div><div class="stat"><b id="oP">–</b><span>speed vs ideal</span></div><div class="stat"><b id="oQ">–</b><span>good parts</span></div></div>
+   <div class="row" style="margin-top:16px"><button class="btn white small" id="bReject">+1 bad part</button><button class="btn white small" id="bReport">Copy shift report</button></div></div>
+  <div class="card"><div class="eyebrow">Power money</div>
+   <div class="big" id="idleRs">–</div><p class="sub" id="idleTxt" style="margin:6px 0 0">wasted running empty this shift</p>
+   <p class="small" id="kwhTxt" style="margin:10px 0 0"></p></div>
+ </div>
+
+ <div class="card" style="margin-top:16px"><div class="eyebrow">What happened</div><ul class="feed" id="feed"><li class="sub">Nothing yet.</li></ul></div>
+
+ <div class="card" style="margin-top:16px"><div class="eyebrow">Open on your phone</div>
+  <div class="row" style="align-items:center"><div class="qr" id="qr"></div>
+   <div><p style="margin:0 0 6px">1. Join Wi-Fi <mark>MachineMitra</mark> (12345678)<br>2. Scan, or type: <b id="phoneUrl">…</b></p>
+   <p class="small" style="margin:0">Alerts on the phone: open this page and tap <b>Turn on alerts</b> once.</p>
+   <div class="row" style="margin-top:10px"><button class="btn black small" id="bAlerts">Turn on alerts</button><a class="btn white small" id="espLink" target="_blank" style="text-decoration:none">Machine's own page</a></div></div></div></div>
+</section>
+
+<!-- ================= SAFETY (camera) ================= -->
+<section class="tab" id="t-safe">
+ <h2 class="sec-title">Safety camera</h2><p class="sec-lead">Stops the machine if a person enters the red zone while it runs.</p>
+ <div class="grid g2">
+  <div class="card" style="padding:14px"><div class="camwrap" id="camWrap"><img id="camImg" alt=""><canvas id="zoneCv"></canvas><div class="msg" id="camMsg">Waiting for the camera…</div></div>
+   <div class="row" style="margin-top:12px"><span class="sub">Draw a zone:</span><button class="btn white small" data-z="warn">Warning zone</button><button class="btn white small" data-z="danger">Danger zone</button><span class="small" id="zHint"></span></div></div>
+  <div class="card"><div class="eyebrow">Right now</div><div class="big" id="vWord">–</div><p class="sub" id="vWhy" style="font-size:19px"></p>
+   <p id="vAct"></p>
+   <div class="grid g3" style="margin-top:12px"><div class="stat"><b id="vNm">–</b><span>near-misses (24 h)</span></div><div class="stat"><b id="vFps">–</b><span>frames / s</span></div><div class="stat"><b id="vMs">–</b><span>AI time (ms)</span></div></div>
+   <p class="small" id="vInfo" style="margin-top:12px"></p>
+   <details style="margin-top:8px"><summary>How it decides</summary><p class="small">Person seen by the AI (YOLOv8n, runs offline on this computer).
+   <b>Red zone + machine running</b> → stop in under 1 s, needs a person to restart. <b>Red zone + machine off</b> → start is blocked. <b>Yellow zone + running</b> → warning beeps.
+   Must be seen in 2 frames in a row, so a single wrong frame cannot stop production. If the camera goes silent, the app says so.</p></details></div>
+ </div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><div class="eyebrow">Where people stand (heat map)</div><canvas id="heatCv" height="220"></canvas><p class="small">Darker = people stood there more often. Mark the floor or add a guard where it is darkest near the red zone.</p></div>
+  <div class="card"><div class="eyebrow">Near-misses by hour</div><canvas id="hourCv" height="220"></canvas><p class="small">When do most near-misses happen? Often at shift change or the last hour.</p></div>
+ </div>
+ <div class="card" style="margin-top:16px"><div class="eyebrow">Near-miss photos</div><div class="snaps" id="snaps"><p class="sub">None yet. Good.</p></div></div>
+</section>
+
+<!-- ================= MACHINES ================= -->
+<section class="tab" id="t-mach">
+ <h2 class="sec-title">Machines</h2><p class="sec-lead">Names and safety limits. Changes are saved on the device.</p>
+ <div class="card"><div style="overflow:auto"><table id="machT"></table></div>
+  <p class="small" style="margin:14px 0 0">Choosing a different machine switches the power <b>off</b> until you press Start.</p></div>
+</section>
+
+<!-- ================= REPAIRS ================= -->
+<section class="tab" id="t-maint">
+ <h2 class="sec-title">Repairs</h2><p class="sec-lead">Write down every repair. MachineMitra finds parts that keep failing.</p>
+ <div class="card"><div class="form">
+   <label>Machine<select id="rM"><option value="0">M1</option><option value="1">M2</option><option value="2">M3</option><option value="3">M4</option></select></label>
+   <label>Date &amp; time<input id="rTs" type="datetime-local"></label>
+   <label>Part<input id="rComp" list="compList" placeholder="bearing, belt…"></label>
+   <label>What was wrong<input id="rDef" placeholder="worn, loose, burnt…"></label>
+   <label>What was done<input id="rAct" placeholder="replaced, tightened…"></label>
+   <label>Done by<input id="rTech" placeholder="name"></label>
+   <label>Parts used<input id="rParts" placeholder="6202 bearing ×1"></label>
+   <label>Machine stopped (min)<input id="rDown" type="number" min="0"></label>
+   <label>Cost (₹)<input id="rCost" type="number" min="0"></label>
+   <label style="grid-column:span 3">Notes<input id="rNotes"></label></div>
+  <datalist id="compList"><option>bearing</option><option>belt</option><option>coupling</option><option>motor winding</option><option>shaft</option><option>mounting bolts</option><option>wiring</option><option>gearbox</option></datalist>
+  <div class="row" style="margin-top:16px"><button class="btn black" id="rSave">Save repair</button><button class="btn white" id="rCancel" hidden onclick="clearRepair()">Cancel</button></div></div>
+ <div class="card" style="margin-top:16px"><div class="eyebrow">History</div><div style="overflow:auto"><table id="repT"></table></div></div>
+</section>
+
+<!-- ================= INSIGHTS ================= -->
+<section class="tab" id="t-ins">
+ <h2 class="sec-title">Insights</h2><p class="sec-lead">What the repair history and the sensors are telling you.</p>
+ <div id="tips"></div>
+ <div class="grid g2" style="margin-top:16px">
+  <div class="card"><div class="eyebrow">Parts that fail again</div><table id="compT"></table></div>
+  <div class="card"><div class="eyebrow">Repair quality</div><p class="small" style="margin:0 0 8px">Share of repairs where the same part failed again within 30 days. For training, not blame.</p><table id="techT"></table></div>
+  <div class="card"><div class="eyebrow">Warning signs before failures</div><p class="small" style="margin:0 0 8px">Average sensor values in the 24 h before each repair.</p><table id="preT"></table></div>
+  <div class="card"><div class="eyebrow">Watch-only mode</div><div class="stat"><b id="manH">–</b><span>hours run without automatic stop</span></div><table id="wouldT" style="margin-top:12px"></table></div>
+ </div>
+</section>
+
+<!-- ================= ENGINEER ================= -->
+<section class="tab" id="t-eng">
+ <h2 class="sec-title">Engineer</h2><p class="sec-lead">Raw numbers, AI models and history.</p>
+ <div class="subnav seg" id="engSeg"><button data-e="live" class="on">Live data</button><button data-e="ai">AI models</button><button data-e="hist">History</button></div>
+
+ <div id="e-live">
+  <div class="grid g4">
+   <div class="card kpi"><b id="kTemp">–</b><span>Motor °C</span></div><div class="card kpi"><b id="kVib">–</b><span>Vibration / expected m/s²</span></div>
+   <div class="card kpi"><b id="kAmp">–</b><span>Current A</span></div><div class="card kpi"><b id="kGas">–</b><span>Smell / learned</span></div>
+   <div class="card kpi"><b id="kMatch">–</b><span>Fingerprint match</span></div><div class="card kpi"><b id="kFreq">–</b><span>Main frequency</span></div>
+   <div class="card kpi"><b id="kScore">–</b><span>Anomaly score (alarm &gt; 3)</span></div><div class="card kpi"><b id="kHealth">–</b><span>Health</span></div>
+  </div>
+  <div class="grid g2" style="margin-top:16px">
+   <div class="card"><div class="eyebrow">Last 10 minutes</div><canvas id="cLive" height="220"></canvas><p class="small">Black = vibration · grey = temperature (scaled) · shaded = anomaly</p></div>
+   <div class="card"><div class="eyebrow">Device log</div><div style="max-height:280px;overflow:auto"><table id="evT"></table></div></div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+   <div class="card"><div class="eyebrow">Your trained model</div><div class="ai-line" id="aiLbl">not trained</div><p class="sub" id="aiConf"></p><p class="small" id="isoTxt"></p></div>
+   <div class="card"><div class="eyebrow">Bearing model (CWRU)</div><div class="ai-line" id="bearLbl">–</div><p class="sub" id="bearTxt"></p></div>
+   <div class="card"><div class="eyebrow">Process model (AI4I 2020)</div><div class="ai-line" id="procLbl">–</div><p class="sub" id="procTxt"></p></div>
+  </div>
+ </div>
+
+ <div id="e-ai" hidden>
+  <div class="grid g2">
+   <div class="card"><div class="eyebrow">1 · Record labelled data</div>
+    <p class="sub">Run the machine in one condition, press its label, wait 1–2 minutes, press Stop. Repeat for each condition you can create safely.</p>
+    <div class="labels" id="labelBtns"></div><p id="recInfo" class="sub" style="margin-top:12px">Not recording.</p>
+    <div style="max-height:240px;overflow:auto;margin-top:8px"><table id="sessT"></table></div></div>
+   <div class="card"><div class="eyebrow">2 · Train and measure accuracy</div>
+    <button class="btn black" id="trainBtn">Train model</button> <span id="trainMsg" class="sub"></span><div id="metrics" style="margin-top:16px"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><div class="eyebrow">Pre-trained on public datasets (re-tested at every start)</div><div id="preM" class="grid g2"></div></div>
+ </div>
+
+ <div id="e-hist" hidden><div class="card">
+  <div class="row"><select id="hRange" style="width:auto"><option value="30">30 min</option><option value="180">3 h</option><option value="1440">24 h</option><option value="10080">7 days</option></select>
+  <a href="/api/export.csv" style="color:var(--blue)">Download CSV</a></div>
+  <canvas id="cTemp" height="180" style="margin-top:16px"></canvas><p class="small">Motor temperature °C</p>
+  <canvas id="cVib" height="180"></canvas><p class="small">Vibration (black) and expected for the load (grey)</p>
+  <canvas id="cHealth" height="160"></canvas><p class="small">Health % · shaded = watch-only mode</p></div></div>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id), css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const LABELS=["normal","imbalance","bearing","looseness","overload","overheating","burning"];
+const fmtT=t=>new Date(t*1000).toLocaleString([], {day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}), fx=(v,d=2)=>v==null||isNaN(v)?"–":(+v).toFixed(d);
+const hm=s=>{s=Math.round(s/60);return s>=60?`${Math.floor(s/60)}h ${s%60}m`:`${s}m`};
+let tab="home",eng="live",editId=null,S=null;
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{tab=b.dataset.t;
+ document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x===b));
+ document.querySelectorAll("section.tab").forEach(s=>s.classList.toggle("on",s.id==="t-"+tab));refresh();});
+document.querySelectorAll("#engSeg button").forEach(b=>b.onclick=()=>{eng=b.dataset.e;
+ document.querySelectorAll("#engSeg button").forEach(x=>x.classList.toggle("on",x===b));
+ ["live","ai","hist"].forEach(k=>$("e-"+k).hidden=k!==eng);refresh();});
+async function J(u,o){const r=await fetch(u,o);return r.headers.get("content-type")?.includes("json")?r.json():r.text();}
+function table(el,head,rows){el.innerHTML="";const h=document.createElement("tr");head.forEach(x=>{const t=document.createElement("th");t.textContent=x;h.append(t)});el.append(h);
+ rows.forEach(r=>{const tr=document.createElement("tr");r.forEach(c=>{const d=document.createElement("td");if(c instanceof Node)d.append(c);else d.textContent=c;tr.append(d)});el.append(tr)});}
+function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function chart(cv,series,bands=[],yfix){const W=cv.width=cv.clientWidth*devicePixelRatio,H=cv.height=cv.getAttribute("height")*devicePixelRatio,x=cv.getContext("2d");
+ x.clearRect(0,0,W,H);const all=series.flatMap(s=>s.data).filter(p=>p[1]!=null);if(all.length<2)return;
+ const x0=Math.min(...all.map(p=>p[0])),x1=Math.max(...all.map(p=>p[0]));let y0=yfix?yfix[0]:Math.min(...all.map(p=>p[1])),y1=yfix?yfix[1]:Math.max(...all.map(p=>p[1]));
+ if(y1-y0<1e-6){y1+=1;y0-=1}const pad=26*devicePixelRatio,X=v=>pad+(v-x0)/(x1-x0||1)*(W-pad*1.4),Y=v=>H-pad-(v-y0)/(y1-y0)*(H-pad*1.6);
+ bands.forEach(([a,b,c])=>{x.fillStyle=c;x.fillRect(X(a),0,Math.max(2,X(b)-X(a)),H-pad)});
+ x.strokeStyle="#e8e8ed";x.fillStyle="#86868b";x.font=`${11*devicePixelRatio}px -apple-system,Segoe UI,sans-serif`;
+ [y0,(y0+y1)/2,y1].forEach(v=>{x.beginPath();x.moveTo(pad,Y(v));x.lineTo(W,Y(v));x.stroke();x.fillText(v.toFixed(v<10?2:0),2,Y(v)-3)});
+ series.forEach(s=>{x.strokeStyle=s.color;x.lineWidth=2*devicePixelRatio;x.lineJoin="round";x.beginPath();let st=false;
+  s.data.forEach(p=>{if(p[1]==null){st=false;return}st?x.lineTo(X(p[0]),Y(p[1])):x.moveTo(X(p[0]),Y(p[1]));st=true});x.stroke();});}
+function bands(rows,key,color){const out=[];let s=null;rows.forEach((r,i)=>{if(r[key]&&s==null)s=r.ts;if((!r[key]||i==rows.length-1)&&s!=null){out.push([s,r.ts,color]);s=null}});return out;}
+
+// ---------- plain-language translation ----------
+function friendly(m){const R=[[/SAFETY STOP.*person/i,"Stopped: a person entered the danger zone"],[/CAMERA DANGER/i,"Camera: person in the danger zone"],[/CAMERA Near-miss/i,"Near-miss: person close to the running machine"],
+ [/WARNING.*person near/i,"Warning: person near the machine"],[/Safety camera offline/i,"Safety camera went offline"],[/BURNING|burning smell/i,"Stopped: burning smell"],[/AUTO-STOP.*overheat/i,"Stopped: motor too hot"],[/AUTO-STOP.*vibration/i,"Stopped: shaking too much"],
+ [/AUTO-STOP.*overload/i,"Stopped: machine overloaded"],[/AUTO-STOP.*anomaly/i,"Stopped: abnormal running"],[/AUTO-RESTART/i,"Started again by itself: back to normal"],
+ [/LOCKOUT/i,"Locked: stopped too many times, needs a check"],[/MANUAL.*would stop \((.+)\)/i,"Watch-only: would have stopped ($1)"],[/MANUAL mode ON/i,"Protection set to watch only"],
+ [/AUTO protection ON/i,"Protection set to auto stop"],[/started by/i,"Machine started"],[/stopped by/i,"Machine stopped by a person"],[/knock/i,"A knock was ignored (not a fault)"],
+ [/while motor OFF/i,"Shaking while off ignored (not the machine)"],[/Temp sensor glitch/i,"A bad temperature reading was ignored"],[/ANOMALY M\d: (.+)/i,"Unusual running: $1"],
+ [/Back to normal/i,"Back to normal"],[/mode \d:|learned/i,"Learned how this machine runs normally"],[/Unusual smell/i,"Unusual smell noticed"],[/System started/i,"MachineMitra switched on"]];
+ for(const [re,t] of R){const x=m.match(re);if(x)return t.replace("$1",x[1]||"");}return null;}
+
+function verdict(d,r){const sm=d.smart||{},ml=(d.m||[])[d.active]||{};
+ const nm=`M${(d.active??0)+1} ${ml.n||""}`;
+ if(r.state==="LOCKOUT"&&d.reason==="person in danger zone")return{w:"Stopped for safety.",why:"A person entered the danger zone.",todo:"<mark>Clear the area</mark>, then press Start.",lvl:2,nm};
+ if(r.state==="LOCKOUT")return{w:"Stopped. Needs a check.",why:"It stopped for safety several times in a row.",todo:"<mark>Do not restart</mark> until maintenance has checked it.",lvl:2,nm};
+ if(r.state==="TRIPPED"){const rs=d.reason||"a safety limit";const map={overheat:"The motor got too hot.",vibration:"It was shaking far more than normal.",overload:"It was pulling too much power.",anomaly:"It was running in an abnormal way.","burning smell":"A burning smell was detected.","person in danger zone":"A person entered the danger zone."};
+  if(rs==="person in danger zone")return{w:"Stopped for safety.",why:map[rs],todo:"<mark>Clear the area</mark>, then press Start.",lvl:2,nm};
+  return{w:"Stopped for safety.",why:map[rs]||"A safety limit was crossed.",todo:rs==="burning smell"?"<mark>Do not restart.</mark> Switch off power and call maintenance.":(d.auto?"It will <mark>start again by itself</mark> once it is back to normal.":"<mark>Call maintenance</mark> before starting again."),lvl:2,nm};}
+ if(r.state==="STOPPED"||r.state==="OFF")return{w:"Machine is off.",why:r.state==="OFF"?"Power is on, but the motor is not drawing current.":"Stopped by a person.",todo:"Press <mark>Start machine</mark> when you are ready.",lvl:0,nm};
+ if(r.state==="WARNING"||sm.anom||sm.smellA){let why="Something is not normal.";
+  if(sm.smellA)why="There is an unusual smell near the machine.";else if(sm.anom)why=(sm.diag||"Unusual shaking")+".";else if(sm.ttl>=0&&sm.ttl<3)why=`It will be too hot in about ${Math.max(1,Math.round(sm.ttl))} min.`;else if(r.temp!=null&&ml.t&&r.temp>=ml.t-3)why="The motor is getting hot.";
+  return{w:"Needs attention.",why,todo:"Finish this job, then <mark>tell maintenance</mark>.",lvl:1,nm};}
+ if(r.state==="IDLE")return{w:"Running, but empty.",why:"The motor is running with no work on it.",todo:"Load the next part, or <mark>switch off</mark> to save power.",lvl:0,nm};
+ return{w:"All good.",why:sm.loadEx?"Shaking is higher, but that is normal for this heavy load.":"Everything is running normally.",todo:"<mark>Keep working.</mark>",lvl:0,nm};}
+
+function setTile(id,word,num,frac,alert){const t=$(id);t.querySelector(".word").textContent=word;t.querySelector(".num").textContent=num;
+ t.querySelector(".meter i").style.width=Math.max(0,Math.min(1,frac||0))*100+"%";t.classList.toggle("alert",!!alert);}
+
+// ---------- HOME ----------
+async function home(){const s=S=await J("/api/status");$("simbar").style.display=s.sim?"block":"none";
+ const c=$("conn");c.innerHTML="";const dt=el("span","dot");dt.style.background=s.online?"var(--ok)":"var(--bad)";c.append(dt,s.online?(s.sim?"test mode":"Connected"):(s.reach?"Found, data error":"Not connected"));c.title=s.error||"";
+ const r=s.last,d=s.raw||{},sm=d.smart||{},ms=d.m||[];
+ const pills=$("mPills");pills.innerHTML="";ms.forEach((m,i)=>{const b=el("button","pill"+(i===d.active?" on":""));const dd=el("span","dot");dd.style.background=i===d.active?(s.online?"var(--ok)":"var(--faint)"):"var(--line)";
+  b.append(dd,`M${i+1} ${m.n}`);b.title=i===d.active?"This machine is connected":"Not connected. Use Machines to switch.";b.onclick=()=>{if(i!==d.active){document.querySelector('nav button[data-t=mach]').click();}};pills.append(b)});
+ const hero=$("hero");
+ if(!s.online||!r){hero.classList.add("dark");$("heroEye").textContent="MachineMitra";$("status").textContent="Can't reach the machine.";
+  $("reason").textContent=s.reach?"The machine answered, but its data is broken. Re-upload the latest firmware.":(s.online&&!r?"Connected. Waiting for the first reading…":"The device is off, or this computer is on a different Wi-Fi.");if(s.error){const er=el("div","small",s.error);er.style.cssText="opacity:.6;font-size:13px;margin-top:8px";$("reason").append(er);}$("todo").innerHTML="Join the Wi-Fi <mark>MachineMitra</mark> (password 12345678).";return;}
+ let v=verdict(d,r);
+ if(V&&V.online&&V.level===2)v={w:V.running?"Stop! Person in danger zone.":"Person at the machine.",why:V.running?"The camera sees someone inside the red zone. The machine is being stopped.":"Someone is inside the red zone, so the machine cannot be started.",todo:"<mark>Move away</mark> from the machine.",lvl:2,nm:v.nm};
+ hero.classList.toggle("dark",v.lvl===2);
+ $("heroEye").innerHTML="";const sd=el("span","state-dot");sd.style.background=v.lvl===2?"var(--bad)":v.lvl===1?"var(--warn)":(r.relay?"var(--ok)":"var(--faint)");$("heroEye").append(sd,v.nm);
+ $("status").textContent=v.w;$("reason").textContent=v.why;$("todo").innerHTML=v.todo;
+ $("bStop").hidden=!r.relay;$("bStart").hidden=!!r.relay;
+ // tiles
+ const ml=ms[d.active]||{};const T=r.temp,TL=ml.t||40;
+ if(T==null)setTile("tHeat","No sensor","",0);else{const w=T>=TL?"Too hot":T>=TL-3?"Hot":T>=TL-8?"Warm":"Normal";setTile("tHeat",w,`${fx(T,1)} °C · stops at ${fx(TL,0)} °C`,T/TL,T>=TL-3);}
+ if(!sm.learned)setTile("tShake","Not learned",`${fx(r.vib)} m/s² · teach it in Engineer → AI`,0);
+ else if(!sm.run)setTile("tShake","Stopped","motor not running",0);
+ else{const sc=sm.score||0;const w=sc>=3?"Abnormal":sc>=2?"A bit unusual":sm.loadEx?"Normal for load":"Normal";setTile("tShake",w,`${fx(sm.match*100,0)}% like its normal pattern`,sc/4,sc>=3);}
+ if(!sm.gas)setTile("tSmell","No sensor","",0);else if(!sm.gasWarm)setTile("tSmell","Warming up","sensor needs 1 minute",0);
+ else{const w=sm.smoke?"Burning!":sm.smellA?"Unusual":"Normal";setTile("tSmell",w,`level ${fx(sm.gasV,0)} · usual ${fx(sm.gasRef,0)}`,Math.min(1,(sm.gasV||0)/((sm.gasRef||1)*1.6)),sm.smoke||sm.smellA);}
+ if(!d.hasINA)setTile("tLoad","No sensor","current sensor not connected",0);
+ else{const a=r.amps||0,ba=sm.bAmp||ml.a/1.8||1,w=a>=ml.a?"Overload":a>ba*1.3?"Heavy":a<0.03?"No load":"Normal";setTile("tLoad",w,`${fx(a)} A · stops at ${fx(ml.a)} A`,a/(ml.a||1),a>=ml.a);}
+ // AI
+ let line="Waiting for the machine to run…",sub="";
+ if(r.bear_p!=null){const f=r.bear_p>=.5;line=f?"Bearings may be wearing out.":"Bearings look healthy.";sub=`AI trained on real bearing-failure data · ${fx((f?r.bear_p:1-r.bear_p)*100,0)}% sure`;}
+ if(r.ai_label&&r.ai_label!=="normal"){line=`Looks like: ${r.ai_label}.`;sub=`Your own trained AI · ${fx(r.ai_conf*100,0)}% sure`;}
+ if(r.proc_label&&r.proc_label!=="none"){const P={heat_dissipation:"heat build-up",power:"power problem",overstrain:"over-strain",tool_wear:"wear"};sub+=(sub?" · ":"")+`Process risk: ${P[r.proc_label]||r.proc_label}`;}
+ $("aiLine").textContent=line;$("aiSub").textContent=sub;
+ // mode
+ document.querySelectorAll("#modeSeg button").forEach(b=>b.classList.toggle("on",+b.dataset.m===(r.manual?1:0)));
+ $("modeTxt").innerHTML=r.manual?"<b>Watch only.</b> Everything is recorded, but it will <b>not</b> stop the machine"+(d.smokeCut?" (except a burning smell, for fire safety).":"."):"<b>Auto stop.</b> It stops the machine by itself if it gets too hot, shakes badly, overloads or smells burning.";
+ // today + feed
+ const ev=await J("/api/events");const today=new Date();today.setHours(0,0,0,0);const tev=ev.filter(e=>e.ts*1000>=today.getTime());
+ $("sStops").textContent=tev.filter(e=>/AUTO-STOP/.test(e.msg)).length;$("sCycles").textContent=d.parts??"–";$("sIgn").textContent=(sm.ign||0)+(sm.ignOff||0)+(sm.glitch||0);
+ $("sRun").textContent=d.run!=null?hm(d.run/1000):"–";
+ const feed=$("feed");feed.innerHTML="";const items=ev.map(e=>[e,friendly(e.msg)]).filter(x=>x[1]).slice(0,7);
+ if(!items.length)feed.append(el("li","sub","Nothing yet."));
+ items.forEach(([e,t])=>{const li=el("li");li.append(el("time",null,new Date(e.ts*1000).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})),el("span",null,t));feed.append(li)});}
+document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=async()=>{const m=+b.dataset.m;
+ if(m&&!confirm("Switch to WATCH ONLY? The machine will be recorded but NOT stopped automatically."))return;
+ const t=await J("/api/esp/mode?manual="+m);if(t!=="ok")alert(t);home();});
+$("bStop").onclick=async()=>{if(confirm("Stop the machine now?")){const t=await J("/api/esp/machine?on=0");if(t!=="ok")alert(t);home();}};
+$("bStart").onclick=async()=>{const t=await J("/api/esp/machine?on=1");if(t!=="ok")alert(t);home();};
+
+// ---------- ENGINEER: live ----------
+async function eLive(){const s=await J("/api/status"),r=s.last,d=s.raw||{},sm=d.smart||{};if(!r)return;
+ $("kTemp").textContent=fx(r.temp,1);$("kVib").textContent=`${fx(r.vib)} / ${fx(r.exp_rms)}`;$("kAmp").textContent=fx(r.amps);
+ $("kGas").textContent=r.gas==null?"n/a":`${fx(r.gas,0)} / ${fx(r.gas_ref,0)}`;$("kMatch").textContent=r.match==null?"–":fx(r.match*100,0)+"%";
+ $("kFreq").textContent=fx(r.dom_f,0)+" Hz";$("kScore").textContent=fx(r.score,1);$("kHealth").textContent=fx(r.health,0)+"%";
+ $("aiLbl").textContent=r.ai_label||"not trained";$("aiConf").textContent=r.ai_label?`${fx(r.ai_conf*100,0)}% confidence`:"Record and train in AI models";
+ $("isoTxt").textContent=r.iso_anom==null?"":(r.iso_anom?"Isolation Forest: unusual vs normal data":"Isolation Forest: looks normal");
+ $("bearLbl").textContent=r.bear_p==null?"waiting":(r.bear_p>=.5?"Bearing fault likely":"Bearing OK");$("bearTxt").textContent=r.bear_p==null?"Needs a learned load mode and the motor running.":`fault probability ${fx(r.bear_p*100,0)}%`;
+ const PN={none:"No failure risk",heat_dissipation:"Heat dissipation risk",power:"Power risk",overstrain:"Overstrain risk",tool_wear:"Wear risk"};
+ $("procLbl").textContent=r.proc_label==null?"waiting":(PN[r.proc_label]||r.proc_label);$("procTxt").textContent=r.proc_p==null?"Needs temperature and a learned mode.":`${fx(r.proc_p*100,0)}% confidence`;
+ const hist=await J("/api/history?minutes=10");
+ chart($("cLive"),[{data:hist.map(x=>[x.ts,x.vib]),color:"#1d1d1f"},{data:hist.map(x=>[x.ts,x.temp==null?null:x.temp/50]),color:"#a1a1a6"}],bands(hist,"anomaly","rgba(0,0,0,.07)"));
+ const ev=await J("/api/events");table($("evT"),["Time","Event"],ev.slice(0,80).map(e=>[new Date(e.ts*1000).toLocaleTimeString(),e.msg]));}
+
+// ---------- ENGINEER: AI ----------
+LABELS.forEach(l=>{const b=el("button",null,l);b.dataset.l=l;b.onclick=()=>rec(l);$("labelBtns").append(b)});
+const stopB=el("button",null,"■ Stop recording");stopB.onclick=()=>rec(null);$("labelBtns").append(stopB);
+async function rec(l){await J("/api/label",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({label:l})});eAi();}
+let preDone=false;
+async function eAi(){if(!preDone){preDone=true;preMetrics();}const s=await J("/api/status"),ls=s.label_session;
+ document.querySelectorAll("#labelBtns button[data-l]").forEach(b=>b.classList.toggle("rec",b.dataset.l===ls.label));
+ $("recInfo").innerHTML=ls.label?`<mark>Recording</mark> "${ls.label}" on M${ls.machine+1} · ${Math.round(Date.now()/1000-ls.started)} s`:"Not recording.";
+ const ss=await J("/api/sessions");table($("sessT"),["#","Label","Machine","Started","Samples",""],ss.map(x=>{
+  const del=el("button","btn white small","Delete");del.onclick=async()=>{if(confirm("Delete this recording's labels?")){await J("/api/sessions/"+x.id,{method:"DELETE"});eAi();}};
+  const sel=el("select");sel.style.width="auto";LABELS.forEach(l=>{const o=el("option",null,l);o.value=l;if(l===x.label)o.selected=true;sel.append(o)});
+  sel.onchange=async()=>{await J("/api/sessions/"+x.id,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({label:sel.value})});eAi();};
+  return [x.id,sel,"M"+(x.machine+1),fmtT(x.start),x.n,del]}));
+ showMetrics(s.model);}
+const pct=v=>v==null?"–":(v*100).toFixed(1)+"%";
+function kpis(pairs,cls){const g=el("div","grid "+cls);pairs.forEach(([a,b])=>{const c=el("div","card kpi");c.style.padding="18px";c.append(el("b",null,b),el("span",null,a));g.append(c)});return g;}
+async function preMetrics(){const r=await J("/api/pretrained"),box=$("preM");box.innerHTML="";
+ if(r.error){box.append(el("p","sub",r.error));return;}const b=r.metrics.bearing,p=r.metrics.process;
+ const c1=el("div");c1.append(el("h3",null,"Bearing model"),el("p","small",b.dataset),kpis([["Healthy vs fault · unseen load",pct(b.results.fault_vs_normal.mean_accuracy)],["Fault location (not used)",pct(b.results.fault_location.mean_accuracy)]],"g2"));
+ const t1=el("table");table(t1,["Test load","Accuracy","Balanced"],b.results.fault_vs_normal.per_load.map(q=>[q.test_load_hp+" hp",pct(q.accuracy),pct(q.balanced_accuracy)]));c1.append(t1);b.notes.forEach(n=>c1.append(el("p","small","• "+n)));
+ const c2=el("div");c2.append(el("h3",null,"Process model"),el("p","small",p.dataset),kpis([["Balanced accuracy (honest)",pct(p.balanced_accuracy)],["Overall accuracy",pct(p.accuracy)]],"g2"));
+ const t2=el("table");table(t2,["Failure","Precision","Recall","n"],p.per_class.map(c=>[c.label,pct(c.precision),pct(c.recall),c.n]));c2.append(t2);p.notes.forEach(n=>c2.append(el("p","small","• "+n)));
+ box.append(c1,c2);}
+function showMetrics(m){const box=$("metrics");box.innerHTML="";if(!m){box.append(el("p","sub","No model yet. Record at least two labels (about a minute each), then train."));return;}
+ box.append(kpis([["Accuracy (held-out)",pct(m.accuracy)],["Fault vs normal · AI",pct(m.fault_vs_normal.ml_accuracy)],["Fault vs normal · rules",pct(m.fault_vs_normal.rule_engine_accuracy)]],"g3"));
+ box.append(el("p","small",`Trained ${fmtT(m.trained_at)} · ${m.n_train} train / ${m.n_test} test · ${m.split}`+(m.simulated?" · SIMULATED":"")));
+ const t1=el("table");table(t1,["Class","Precision","Recall","F1","n"],m.per_class.map(c=>[c.label,pct(c.precision),pct(c.recall),pct(c.f1),c.n]));box.append(t1);
+ const t2=el("table","cm");t2.style.marginTop="14px";table(t2,["true \\ predicted",...m.classes],m.confusion.map((row,i)=>[m.classes[i],...row]));
+ t2.querySelectorAll("tr").forEach((tr,i)=>{if(!i)return;tr.querySelectorAll("td").forEach((c,j)=>{if(!j)return;const v=+c.textContent,tot=m.confusion[i-1].reduce((a,b)=>a+b,0)||1;
+  c.style.background=`rgba(29,29,31,${(v/tot)*.85})`;if(v/tot>.5)c.style.color="#fff";})});box.append(t2);
+ if(m.isolation_forest)box.append(el("p","small",`Isolation Forest (normal data only): catches ${pct(m.isolation_forest.detect_rate)} of faults, false alarms ${pct(m.isolation_forest.false_alarm_rate)}.`));
+ box.append(el("p","small","Most useful signals: "+m.feature_importance.slice(0,5).map(([f,v])=>`${f} ${(v*100).toFixed(0)}%`).join(" · ")));}
+$("trainBtn").onclick=async()=>{$("trainMsg").textContent="Training…";const m=await J("/api/train",{method:"POST"});
+ $("trainMsg").textContent=m.ok?"Done.":m.error;if(m.ok)showMetrics(m);};
+
+// ---------- ENGINEER: history ----------
+async function eHist(){const rows=await J("/api/history?minutes="+$("hRange").value);const man=bands(rows,"manual","rgba(0,0,0,.06)");
+ chart($("cTemp"),[{data:rows.map(r=>[r.ts,r.temp]),color:"#1d1d1f"}],man);
+ chart($("cVib"),[{data:rows.map(r=>[r.ts,r.vib]),color:"#1d1d1f"},{data:rows.map(r=>[r.ts,r.exp_rms||null]),color:"#a1a1a6"}],bands(rows,"anomaly","rgba(0,0,0,.07)"));
+ chart($("cHealth"),[{data:rows.map(r=>[r.ts,r.health]),color:"#1d1d1f"}],man,[0,100]);}
+$("hRange").onchange=eHist;
+
+// ---------- MACHINES ----------
+async function mach(){const s=await J("/api/status"),d=s.raw||{};const ms=d.m||[];
+ if(!ms.length){$("machT").innerHTML="";$("machT").append(el("tr",null,"Not connected: join the MachineMitra Wi-Fi."));return;}
+ table($("machT"),["","Name","Stop above °C","Shaking limit","Current limit A","",""],ms.map((m,i)=>{
+  const inp=(v,st)=>{const e=el("input");e.value=v;e.type=st?"number":"text";if(st)e.step=st;e.style.width="120px";return e};
+  const n=inp(m.n),t=inp(m.t,"0.5"),v=inp(m.v,"0.05"),a=inp(m.a,"0.05");
+  const sv=el("button","btn black small","Save");sv.onclick=async()=>{const q=new URLSearchParams({m:i,n:n.value,t:t.value,v:v.value,a:a.value});const r=await J("/api/esp/limits?"+q);sv.textContent=r==="ok"?"Saved ✓":"Error";setTimeout(()=>mach(),1200);};
+  const ac=el("button","btn "+(i===d.active?"white":"blue")+" small",i===d.active?"Connected":"Connect here");ac.disabled=i===d.active;
+  ac.onclick=async()=>{if(confirm(`Connect MachineMitra to M${i+1}? The power switches off until you press Start.`)){await J("/api/esp/select?m="+i);mach();}};
+  return ["M"+(i+1),n,t,v,a,sv,ac]}));}
+
+// ---------- REPAIRS ----------
+$("rTs").value=new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+function fillRepair(x){editId=x.id;$("rM").value=x.machine;$("rTs").value=new Date(x.ts*1000-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,16);
+ $("rComp").value=x.component;$("rDef").value=x.defect;$("rAct").value=x.action;$("rTech").value=x.technician;$("rParts").value=x.parts;$("rDown").value=x.downtime_min;$("rCost").value=x.cost;$("rNotes").value=x.notes;
+ $("rSave").textContent="Update repair";$("rCancel").hidden=false;window.scrollTo({top:0,behavior:"smooth"});}
+function clearRepair(){editId=null;["rComp","rDef","rAct","rTech","rParts","rDown","rCost","rNotes"].forEach(i=>$(i).value="");$("rSave").textContent="Save repair";$("rCancel").hidden=true;}
+$("rSave").onclick=async()=>{const b={machine:$("rM").value,ts:new Date($("rTs").value).getTime()/1000,component:$("rComp").value,defect:$("rDef").value,
+ action:$("rAct").value,technician:$("rTech").value,parts:$("rParts").value,downtime_min:$("rDown").value,cost:$("rCost").value,notes:$("rNotes").value};
+ if(!b.component){alert("Please enter the part.");return;}
+ await J(editId?"/api/repairs/"+editId:"/api/repairs",{method:editId?"PUT":"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b)});clearRepair();maint();};
+async function maint(){const r=await J("/api/repairs");
+ if(!r.length){$("repT").innerHTML="";$("repT").append(el("tr","sub","No repairs yet."));return;}
+ table($("repT"),["When","Machine","Part","What was wrong","What was done","By","Stopped","Cost",""],r.map(x=>{
+  const ed=el("button","btn white small","Edit");ed.onclick=()=>fillRepair(x);
+  const del=el("button","btn white small","Delete");del.onclick=async()=>{if(confirm("Delete this repair?")){await J("/api/repairs/"+x.id,{method:"DELETE"});maint();}};
+  const box=el("span");box.style.display="flex";box.style.gap="6px";box.append(ed,del);
+  return [fmtT(x.ts),"M"+(x.machine+1),x.component,x.defect,x.action,x.technician,x.downtime_min+" min","₹"+x.cost,box]}));}
+
+// ---------- INSIGHTS ----------
+async function ins(){const d=await J("/api/insights");
+ $("tips").innerHTML="";if(!d.tips.length)$("tips").append(Object.assign(el("div","tip"),{innerHTML:"<b>No repeat failures yet.</b>Add repairs in the Repairs tab and patterns will appear here."}));
+ d.tips.forEach(t=>{const p=el("div","tip");p.append(el("b",null,"Same part keeps failing"),t);$("tips").append(p)});
+ table($("compT"),["Machine","Part","Repairs","Days between"],d.components.map(c=>["M"+(c.machine+1),c.component,c.count,c.mtbf_days??"–"]));
+ table($("techT"),["Done by","Repairs","Failed again","Rate"],d.technicians.map(t=>[t.name,t.repairs,t.repeat30,(t.repeat_rate*100).toFixed(0)+"%"]));
+ table($("preT"),["Repair","Part","Shaking","× normal","Heat °C"],d.prefailure.map(p=>[fmtT(p.ts),p.component,fx(p.vib_24h),p.vib_ratio?fx(p.vib_ratio,1)+"×":"–",fx(p.temp_24h,1)]));
+ $("manH").textContent=d.manual_hours.toFixed(1);table($("wouldT"),["When","Would have stopped"],d.manual_would_stop.map(e=>[fmtT(e.ts),friendly(e.msg)||e.msg]));}
+
+// ---------- SAFETY ----------
+let V=null,alertsOn=false,ack=0,ac=null,zoneDraw=null;
+function beep(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type="square";o.frequency.value=880;g.gain.value=.25;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.35);}catch(e){}}
+$("bAlerts").onclick=()=>{alertsOn=true;beep();if(navigator.vibrate)navigator.vibrate(200);$("bAlerts").textContent="Alerts on ✓";};
+function ackAlarm(){ack=Date.now();$("alarm").classList.remove("on");}
+async function vPoll(){try{V=await J("/api/vision");}catch(e){return;}
+ const sb=$("sbar"),d=(S&&S.raw)||{},danger=V.online&&V.level===2,near=V.online&&V.level===1&&V.running;
+ const tripP=d.reason==="person in danger zone"&&(d.state==="LOCKOUT"||d.state==="TRIPPED");
+ sb.className="sbar"+(danger||near||tripP||(V.enabled&&!V.online&&V.running)?" on":"")+(near&&!danger?" warn":"");
+ sb.textContent=danger?(V.running?"⚠ Person in the DANGER zone. Machine stopping.":"Person at the machine. Start is blocked."):near?"Person near the running machine. Keep away from the yellow zone.":tripP?"Stopped because a person entered the danger zone. Clear the area, then start.":(V.enabled&&!V.online&&V.running)?"Safety camera is offline. Camera protection is not active.":"";
+ if((danger&&V.running||tripP&&Date.now()-ack>60000)&&Date.now()-ack>15000){$("alarm").classList.add("on");if(alertsOn){beep();setTimeout(beep,450);if(navigator.vibrate)navigator.vibrate([400,150,400]);}}
+ else if(near&&alertsOn&&Date.now()%3000<1100){beep();if(navigator.vibrate)navigator.vibrate(150);}
+ if(!danger&&!tripP)$("alarm").classList.remove("on");
+ if(tab==="safe")safeView();}
+function safeView(){if(!V)return;const msg=$("camMsg");
+ if(!V.enabled){msg.textContent="Camera is switched off (started with --nocam).";msg.style.display="flex";}
+ else if(!V.online){msg.innerHTML="Camera not reachable.<br><span class=small>"+(V.error||"")+"</span>";msg.style.display="flex";}
+ else{msg.style.display="none";$("camImg").src="/api/vision/frame.jpg?t="+Date.now();}
+ $("vWord").textContent=!V.online?"No camera":V.level===2?"Danger zone!":V.level===1?"Person near":"Clear";
+ $("vWhy").textContent=!V.online?"":V.level===2?(V.running?"Someone is inside the red zone of a running machine.":"Someone is at the machine. It cannot be started."):V.level===1?"Someone is inside the yellow zone.":"No one near the machine.";
+ $("vAct").innerHTML=V.action?"<mark>"+V.action+"</mark>":"";
+ $("vFps").textContent=fx(V.fps,1);$("vMs").textContent=V.infer_ms||"–";
+ $("vInfo").textContent=`Camera: ${V.source} · model: ${V.model} · machine ${V.running?"running":"not running"}`;drawZones();}
+function drawZones(){const cv=$("zoneCv"),w=cv.width=cv.clientWidth,h=cv.height=cv.clientHeight,x=cv.getContext("2d");x.clearRect(0,0,w,h);
+ if(!zoneDraw||!zoneDraw.r)return;const r=zoneDraw.r;x.strokeStyle=zoneDraw.k==="danger"?"#ff3b30":"#ff9f0a";x.lineWidth=3;x.setLineDash([8,6]);x.strokeRect(r[0]*w,r[1]*h,(r[2]-r[0])*w,(r[3]-r[1])*h);}
+document.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>{zoneDraw={k:b.dataset.z};$("zHint").textContent="Drag on the picture to draw the "+(b.dataset.z==="danger"?"red":"yellow")+" zone.";});
+(function(){const cv=$("zoneCv");let st=null;const pos=e=>{const r=cv.getBoundingClientRect(),p=e.touches?e.touches[0]:e;return[Math.min(1,Math.max(0,(p.clientX-r.left)/r.width)),Math.min(1,Math.max(0,(p.clientY-r.top)/r.height))]};
+ const down=e=>{if(!zoneDraw)return;e.preventDefault();st=pos(e);},move=e=>{if(!st)return;e.preventDefault();const p=pos(e);zoneDraw.r=[Math.min(st[0],p[0]),Math.min(st[1],p[1]),Math.max(st[0],p[0]),Math.max(st[1],p[1])];drawZones();},
+ up=async()=>{if(!st||!zoneDraw.r){st=null;return;}st=null;const z=Object.assign({},V.zones);z[zoneDraw.k]=zoneDraw.r;const r=await J("/api/vision/zones",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(z)});
+  $("zHint").textContent=r.ok?"Saved ✓":r.error;zoneDraw=null;setTimeout(()=>{$("zHint").textContent="";drawZones();},1500);};
+ cv.addEventListener("mousedown",down);cv.addEventListener("mousemove",move);window.addEventListener("mouseup",up);
+ cv.addEventListener("touchstart",down,{passive:false});cv.addEventListener("touchmove",move,{passive:false});cv.addEventListener("touchend",up);})();
+async function safe(){safeView();const n=await J("/api/vision/nearmiss");$("vNm").textContent=n.items.filter(i=>i.level>0&&i.ts>Date.now()/1000-86400).length;
+ const box=$("snaps");box.innerHTML="";const it=n.items.filter(i=>i.snap).slice(0,24);if(!it.length)box.append(el("p","sub","None yet. Good."));
+ it.forEach(i=>{const f=el("figure"),im=el("img");im.src="/snapshots/"+i.snap;im.loading="lazy";f.append(im,el("figcaption",null,fmtT(i.ts)+" · "+(i.level===2?"danger":"near")));box.append(f)});
+ const hc=$("heatCv"),W=hc.width=hc.clientWidth*devicePixelRatio,H=hc.height=220*devicePixelRatio,x=hc.getContext("2d"),hm=n.heat;x.fillStyle="#f5f5f7";x.fillRect(0,0,W,H);
+ if(hm.max>0)hm.cells.forEach((row,j)=>row.forEach((v,i)=>{if(!v)return;x.fillStyle=`rgba(29,29,31,${Math.min(1,.15+v/hm.max)})`;x.fillRect(i*W/hm.w,j*H/hm.h,W/hm.w+1,H/hm.h+1)}));
+ const z=V&&V.zones;if(z){[["warn","#ff9f0a"],["danger","#ff3b30"]].forEach(([k,c])=>{const r=z[k];x.strokeStyle=c;x.lineWidth=2*devicePixelRatio;x.strokeRect(r[0]*W,r[1]*H,(r[2]-r[0])*W,(r[3]-r[1])*H)});}
+ const bc=$("hourCv"),BW=bc.width=bc.clientWidth*devicePixelRatio,BH=bc.height=220*devicePixelRatio,y=bc.getContext("2d"),mx=Math.max(1,...n.by_hour);y.clearRect(0,0,BW,BH);
+ y.font=`${10*devicePixelRatio}px -apple-system,Segoe UI,sans-serif`;n.by_hour.forEach((v,i)=>{const bw=BW/24,hh=(BH-18*devicePixelRatio)*v/mx;y.fillStyle=v===mx&&v>0?"#1d1d1f":"#c7c7cc";y.fillRect(i*bw+2,BH-18*devicePixelRatio-hh,bw-4,hh);
+  if(i%3===0){y.fillStyle="#86868b";y.fillText(i,i*bw+2,BH-4)}});}
+
+// ---------- SHIFT (OEE + money) ----------
+const P0=v=>v==null?"–":Math.round(v*100)+"%";let SH=null;
+async function shift(){const o=SH=await J("/api/shift");$("oee").textContent=P0(o.oee);$("oA").textContent=P0(o.availability);$("oP").textContent=o.performance==null?"set ideal":P0(o.performance);$("oQ").textContent=P0(o.quality);
+ $("oeeTxt").textContent=o.oee==null?"starts counting when the machine runs":o.oee>=.85?"world-class level":o.oee>=.6?"typical factory level":"room to improve";
+ $("idleRs").textContent="₹"+fx(o.idle_rs,2);$("idleTxt").textContent=o.has_current?`wasted running empty this shift · about ₹${Math.round(o.idle_rs_month)} a month at this rate`:"needs the current sensor (INA219) to measure power";
+ $("kwhTxt").textContent=`Total ${fx(o.kwh,3)} kWh = ₹${fx(o.cost_rs,2)} at ₹${o.tariff}/kWh`;}
+$("bReject").onclick=async()=>{await J("/api/reject",{method:"POST",headers:{"Content-Type":"application/json"},body:"{\"n\":1}"});shift();};
+$("bReport").onclick=async()=>{const o=SH||await J("/api/shift"),d=(S&&S.raw)||{},ml=(d.m||[])[d.active]||{},h=o.hours;
+ const t=`MachineMitra shift report · M${(o.machine||0)+1} ${ml.n||""}\nOEE ${P0(o.oee)} (availability ${P0(o.availability)}, performance ${P0(o.performance)}, quality ${P0(o.quality)})\nRunning ${fx(h.run,1)} h · empty ${fx(h.idle,1)} h · stopped by alarm ${fx(h.alarm,2)} h\nParts ${o.parts} · bad ${o.rejects}\nPower ${fx(o.kwh,3)} kWh (₹${fx(o.cost_rs,2)}), wasted empty ₹${fx(o.idle_rs,2)}\nNear-misses (24 h): ${o.near_miss_24h}`;
+ try{await navigator.clipboard.writeText(t);$("bReport").textContent="Copied ✓";}catch(e){prompt("Copy this:",t);}setTimeout(()=>$("bReport").textContent="Copy shift report",1500);};
+async function net(){const n=await J("/api/net");$("phoneUrl").textContent=n.phone_url||"(join the MachineMitra Wi-Fi)";$("espLink").href=n.esp_url;
+ $("qr").innerHTML=n.phone_url?'<img src="/api/qr.svg" alt="QR" onerror="this.parentNode.style.display=\'none\'">':"";}
+net();setInterval(vPoll,700);setInterval(()=>{if(tab==="home")shift();},5000);shift();
+
+function refresh(){if(tab==="safe")safe();else if(tab==="home")home();else if(tab==="mach")mach();else if(tab==="maint")maint();else if(tab==="ins")ins();
+ else if(tab==="eng")({live:eLive,ai:eAi,hist:eHist})[eng]();}
+setInterval(()=>{if(tab==="home"||tab==="safe"||(tab==="eng"&&eng!=="hist"))refresh()},2000);home();
+</script></body></html>
